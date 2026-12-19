@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard chuyển đổi số 5 xã Kông Chro cũ, tỉnh Gia Lai</title>
+<meta name="description" content="Tổng hợp số liệu kinh tế - xã hội và hiện trạng chuyển đổi số của 5 xã Ya Ma, Chơ Long, Chư Krêy, Sró, Đăk Song, tỉnh Gia Lai, từ các nguồn chính thống.">
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --rule: #e6e6e6; --grid: #eeeeee;
+    --s1: #257de0; --s2: #f47230; --ref: #191919;
+    --good: #0a7a1e; --warn-bg: #fff4dc; --warn-ink: #7a4d00; --crit: #c42e2f;
+    --chip-off: #f1f1f1; --accent-bg: #eaf3fd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --rule: #2e2e2e; --grid: #262626;
+      --s1: #338ced; --s2: #e76624; --ref: #efefef;
+      --good: #3ccf55; --warn-bg: #3a2c0a; --warn-ink: #f6c55a; --crit: #eb6263;
+      --chip-off: #262626; --accent-bg: #13263d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--s1); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+  header p { margin: 4px 0; color: var(--ink-2); }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip-off); color: var(--ink-2); margin-right: 6px; }
+  .badge.off { background: var(--accent-bg); color: var(--s1); }
+  .badge.est { background: var(--warn-bg); color: var(--warn-ink); }
+  nav.toc { margin: 16px 0 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.toc a { text-decoration: none; font-size: 13px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); }
+  section { margin-top: 28px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  h2 + .lead { margin-top: 0; color: var(--ink-2); }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+  .kpi .label { font-size: 13px; color: var(--ink-2); }
+  .kpi .value { font-size: 24px; font-weight: 650; line-height: 1.2; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .kpi .note { font-size: 12px; color: var(--ink-2); }
+  .grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-top: 12px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .chart-title { font-weight: 600; margin: 0; }
+  .chart-sub { font-size: 13px; color: var(--ink-2); margin: 2px 0 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend i.line { height: 0; border-top: 2px dashed var(--ref); border-radius: 0; width: 16px; vertical-align: 3px; }
+  svg text { font-family: inherit; }
+  .tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; max-width: 260px; }
+  .tip b { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--ink-2); font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  sup.ref a { text-decoration: none; font-size: 11px; }
+  .lvl { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .lvl.hi { color: var(--good); border: 1px solid var(--good); }
+  .lvl.mid { color: var(--warn-ink); border: 1px solid var(--warn-ink); }
+  .lvl.lo { color: var(--crit); border: 1px solid var(--crit); }
+  .muted { color: var(--ink-2); }
+  .communes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 12px; }
+  .commune h3 { margin: 0; font-size: 18px; }
+  .commune .from { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .facts div { background: var(--page); border-radius: 8px; padding: 8px; }
+  .facts .k { font-size: 12px; color: var(--ink-2); }
+  .facts .v { font-weight: 650; font-variant-numeric: tabular-nums; }
+  details { border-top: 1px solid var(--rule); padding: 8px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-weight: 400; color: var(--ink-2); font-size: 18px; line-height: 1; }
+  details[open] > summary::after { content: "−"; }
+  details > div { padding-top: 6px; }
+  details ul { margin: 6px 0; padding-left: 20px; }
+  details li { margin: 3px 0; }
+  .big-details > summary { font-size: 17px; padding: 4px 0; }
+  .swot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .swot > div { background: var(--page); border-radius: 8px; padding: 10px 12px; }
+  .swot h4 { margin: 0 0 4px; font-size: 14px; }
+  .swot ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  @media (max-width: 640px) { .swot { grid-template-columns: 1fr; } .facts { grid-template-columns: repeat(2, 1fr); } }
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .phases { grid-template-columns: 1fr; } }
+  .phase { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+  .phase.first { border: 2px solid var(--s1); background: var(--accent-bg); }
+  .phase h4 { margin: 0; }
+  .phase .when { font-size: 13px; color: var(--ink-2); }
+  .phase ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+  .gate { font-size: 13px; margin-top: 8px; color: var(--ink-2); }
+  ol.sources { padding-left: 24px; font-size: 14px; }
+  ol.sources li { margin: 6px 0; }
+  footer { margin-top: 36px; font-size: 13px; color: var(--ink-2); }
+  .callout { border-left: 3px solid var(--s1); padding: 8px 12px; background: var(--surface); border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Chuyển đổi số 5 xã vùng Kông Chro cũ, tỉnh Gia Lai</h1>
+  <p>Ya Ma · Chơ Long · Chư Krêy · Sró · Đăk Song. Số liệu cập nhật đến ngày 19/12/2026.</p>
+  <p><span class="badge off">Số liệu chính thống</span>có số trích dẫn <sup class="ref"><a href="#nguon">[n]</a></sup> dẫn tới nguồn ·
+     <span class="badge est">Đề xuất / ước tính</span>là phân tích của nhóm nghiên cứu, không phải số liệu chính thức.</p>
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#tong-quan">Tổng quan</a>
+    <a href="#ngheo">Hộ nghèo</a>
+    <a href="#so-sanh">So sánh 5 xã</a>
+    <a href="#san-sang">Mức sẵn sàng số</a>
+    <a href="#ho-so">Hồ sơ từng xã</a>
+    <a href="#phan-tich">Phân tích và đề xuất</a>
+    <a href="#nguon">Nguồn</a>
+  </nav>
+</header>
+
+<section id="tong-quan">
+  <h2>Tổng quan</h2>
+  <p class="lead">5 xã được thành lập theo Nghị quyết 1664/NQ-UBTVQH15, hoạt động từ 01/7/2025 <sup class="ref"><a href="#src-1">[1]</a></sup>. Gần 1 trong 4 hộ là hộ nghèo, gấp khoảng 7 lần bình quân khu vực nông thôn toàn tỉnh.</p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section id="ngheo">
+  <div class="grid2">
+    <div class="card">
+      <p class="chart-title">Đăk Song có tỷ lệ hộ nghèo cao nhất, gần 10 lần bình quân nông thôn toàn tỉnh</p>
+      <p class="chart-sub">Tỷ lệ hộ nghèo và hộ cận nghèo theo kết quả rà soát năm 2025, % tổng số hộ <sup class="ref"><a href="#src-4">[4]</a></sup></p>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--s1)"></i>Hộ nghèo</span>
+        <span><i style="background:var(--s2)"></i>Hộ cận nghèo</span>
+        <span><i class="line"></i>Hộ nghèo bình quân nông thôn toàn tỉnh (3,17%)</span>
+      </div>
+      <div id="chart-poverty"></div>
+    </div>
+    <div class="card">
+      <p class="chart-title">Bảng số liệu hộ nghèo, cận nghèo 2025</p>
+      <p class="chart-sub">Nguồn: Phụ lục 01 kèm Quyết định 187/QĐ-UBND của UBND tỉnh Gia Lai <sup class="ref"><a href="#src-4">[4]</a></sup></p>
+      <div class="scroll"><table id="tbl-poverty"></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="so-sanh">
+  <h2>So sánh 5 xã</h2>
+  <p class="lead">Diện tích, dân số theo Đề án sắp xếp đơn vị hành chính đăng trên Cổng TTĐT tỉnh <sup class="ref"><a href="#src-3">[3]</a></sup>; số hộ theo rà soát 2025 <sup class="ref"><a href="#src-4">[4]</a></sup>.</p>
+  <div class="card scroll"><table id="tbl-compare"></table></div>
+</section>
+
+<section id="san-sang">
+  <h2>Mức sẵn sàng chuyển đổi số</h2>
+  <p class="lead">Kết hợp số liệu công bố và kết quả kiểm tra trực tiếp trang thông tin điện tử của từng xã ngày 19/12/2026 <sup class="ref"><a href="#src-18">[18]</a></sup>. Ô "chưa công bố" là dữ liệu cần xã cung cấp.</p>
+  <div class="card scroll"><table id="tbl-ready"></table></div>
+  <div class="callout">4/5 trang thông tin điện tử xã (Chơ Long, Chư Krêy, Sró, Đăk Song) còn để trống hoặc dùng nội dung mẫu của tỉnh Bình Định cũ ở mục Dân số, Kinh tế - xã hội. Đây là việc làm được ngay, không cần kinh phí.</div>
+</section>
+
+<section id="ho-so">
+  <h2>Hồ sơ từng xã</h2>
+  <p class="lead">Bấm vào từng mục để xem chi tiết. Mỗi ý có nguồn đi kèm.</p>
+  <div class="communes" id="communes"></div>
+</section>
+
+<section id="phan-tich">
+  <h2>Phân tích và đề xuất <span class="badge est">Đề xuất / ước tính</span></h2>
+  <p class="lead">Kết luận: khả thi có điều kiện, nếu triển khai theo cụm 5 xã, Ya Ma làm điểm và đặt giảm nghèo làm trọng tâm.</p>
+
+  <div class="card" style="margin-top:12px">
+    <details class="big-details">
+      <summary>Căn cứ chính sách chuyển đổi số áp dụng cho cấp xã</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Văn bản</th><th>Nội dung liên quan đến xã</th></tr></thead>
+        <tbody>
+          <tr><td>Nghị quyết 1664/NQ-UBTVQH15 (16/6/2025) <sup class="ref"><a href="#src-1">[1]</a></sup></td><td>Thành lập 5 xã; tỉnh Gia Lai mới có 135 đơn vị cấp xã (110 xã, 25 phường) <sup class="ref"><a href="#src-2">[2]</a></sup></td></tr>
+          <tr><td>Quyết định 4155/QĐ-UBND, Kế hoạch chuyển đổi số tỉnh 2026-2030 <sup class="ref"><a href="#src-15">[15]</a></sup></td><td>Top 10 cả nước về chính quyền số; kinh tế số tối thiểu 30% GRDP năm 2030; cáp quang đến 100% hộ; 5G phủ 99% dân số; 100% OCOP lên sàn thương mại điện tử; trên 70% người trưởng thành có chữ ký số; giảm 50% thời gian xử lý thủ tục nhờ AI</td></tr>
+          <tr><td>Nghị quyết 57-NQ/TW và mô hình "xã hạt nhân số" (xã Tây Sơn) <sup class="ref"><a href="#src-16">[16]</a></sup></td><td>Mẫu tham chiếu: 100% hồ sơ thủ tục số hóa; 90,75% người dân từ 14 tuổi được phổ cập kỹ năng số; 5G phủ 99,3%. Hạn chế: chỉ 18,3% người dân cài ứng dụng iGiaLai</td></tr>
+          <tr><td>Bình dân học vụ số, tích hợp 05 nhóm giấy tờ trên VNeID <sup class="ref"><a href="#src-12">[12]</a></sup><sup class="ref"><a href="#src-7">[7]</a></sup></td><td>Đang triển khai: Chơ Long tập huấn cùng VNPT An Khê (21/10/2026); Ya Ma, Chơ Long phát động tích hợp VNeID (12/2026)</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <details class="big-details">
+      <summary>Phân tích SWOT</summary>
+      <div class="swot">
+        <div><h4>Điểm mạnh</h4><ul>
+          <li>Ya Ma đạt 99,94% hồ sơ thủ tục nộp trực tuyến năm 2026 <sup class="ref"><a href="#src-7">[7]</a></sup></li>
+          <li>4G, 5G phủ toàn bộ thôn, làng ở Chư Krêy <sup class="ref"><a href="#src-10">[10]</a></sup>; 100% hộ Sró có điện lưới <sup class="ref"><a href="#src-13">[13]</a></sup></li>
+          <li>Đảng bộ các xã đưa chuyển đổi số vào nghị quyết nhiệm kỳ; Ya Ma xác định là khâu đột phá <sup class="ref"><a href="#src-8">[8]</a></sup></li>
+          <li>Cùng tiểu vùng sông Ba, cùng sản phẩm chủ lực: dễ dùng chung nền tảng</li>
+        </ul></div>
+        <div><h4>Điểm yếu</h4><ul>
+          <li>Hộ nghèo 17,5-30,5%, cận nghèo đến 20,5% <sup class="ref"><a href="#src-4">[4]</a></sup>: nhiều hộ chưa có điện thoại thông minh <sup class="ref"><a href="#src-7">[7]</a></sup></li>
+          <li>4/5 trang thông tin điện tử xã chưa có nội dung riêng <sup class="ref"><a href="#src-18">[18]</a></sup></li>
+          <li>Thiếu công chức sau sáp nhập <sup class="ref"><a href="#src-11">[11]</a></sup><sup class="ref"><a href="#src-14">[14]</a></sup></li>
+          <li>Dân cư thưa 14-54 người/km², địa hình chia cắt</li>
+        </ul></div>
+        <div><h4>Cơ hội</h4><ul>
+          <li>Kế hoạch chuyển đổi số tỉnh 2026-2030 cam kết hạ tầng cáp quang, 5G <sup class="ref"><a href="#src-15">[15]</a></sup></li>
+          <li>Nguồn vốn chương trình mục tiêu quốc gia, chính sách xã đặc biệt khó khăn</li>
+          <li>Đường Trường Sơn Đông, tỉnh lộ 667, nhà máy điện gió Chơ Long <sup class="ref"><a href="#src-17">[17]</a></sup></li>
+          <li>Nhà mạng đã tham gia tập huấn tại xã <sup class="ref"><a href="#src-12">[12]</a></sup></li>
+        </ul></div>
+        <div><h4>Thách thức</h4><ul>
+          <li>Thiên tai: lũ, sạt lở, hạn hán <sup class="ref"><a href="#src-6">[6]</a></sup>; Đăk Song đang di dời dân vùng thiên tai <sup class="ref"><a href="#src-14">[14]</a></sup></li>
+          <li>Rào cản ngôn ngữ, kỹ năng số ở đồng bào lớn tuổi</li>
+          <li>Ứng dụng chồng chéo, dữ liệu chưa liên thông</li>
+          <li>Chỉ tiêu tỉnh cao dễ dẫn đến báo cáo hình thức</li>
+        </ul></div>
+      </div>
+    </details>
+
+    <details class="big-details">
+      <summary>Mô hình đề xuất: "Cụm xã số sông Ba" và 3 trụ giải pháp</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Trụ</th><th>Giải pháp</th><th>Xã ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>1. Chính quyền số</td><td>Chuẩn hóa 5 trang TTĐT xã; trang bị Trung tâm Phục vụ hành chính công; số hóa hộ tịch, đất đai; mỗi xã 1 công chức phụ trách CNTT; nhân rộng quy trình hồ sơ trực tuyến của Ya Ma</td><td>Cả 5; Sró, Đăk Song trước</td></tr>
+          <tr><td>2. Xã hội số gắn giảm nghèo</td><td>Điểm hỗ trợ số tại nhà văn hóa mỗi làng; điện thoại thông minh cho hộ nghèo chưa có; Bình dân học vụ số bằng tiếng Ba Na qua người có uy tín; số hóa danh sách hộ nghèo</td><td>Đăk Song, Chơ Long, Sró</td></tr>
+          <tr><td>3. Kinh tế số nông nghiệp</td><td>Mã vùng trồng, truy xuất nguồn gốc mía, sắn; OCOP lên sàn thương mại điện tử; thanh toán không tiền mặt; giám sát rừng, cảnh báo lũ</td><td>Chư Krêy, Ya Ma; Đăk Song, Sró (rừng, thiên tai)</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <details class="big-details">
+      <summary>Lộ trình 2027-2029</summary>
+      <div class="phases">
+        <div class="phase first"><h4>Giai đoạn 1: Nền tảng</h4><div class="when">Năm 2027 · Ya Ma làm điểm</div><ul><li>Chuẩn hóa 5 trang TTĐT xã</li><li>Khảo sát 100 hộ mỗi xã</li><li>Thiết bị Trung tâm Phục vụ HCC</li><li>Điểm hỗ trợ số ở 6 làng Ya Ma</li></ul><div class="gate">◆ Cổng 1: Ya Ma đạt chuẩn, khảo sát hộ dân hoàn tất</div></div>
+        <div class="phase"><h4>Giai đoạn 2: Nhân rộng</h4><div class="when">Năm 2028 · cả 5 xã</div><ul><li>Điểm hỗ trợ số ở mọi làng</li><li>Điện thoại cho hộ nghèo</li><li>Số hóa hộ tịch, đất, hộ nghèo</li><li>Học vụ số bằng tiếng Ba Na</li></ul><div class="gate">◆ Cổng 2: từ 80% hồ sơ trực tuyến ở cả 5 xã</div></div>
+        <div class="phase"><h4>Giai đoạn 3: Kinh tế số</h4><div class="when">Năm 2029 · đánh giá cuối kỳ</div><ul><li>Truy xuất nguồn gốc mía, sắn</li><li>Đưa OCOP lên sàn TMĐT</li><li>Giám sát rừng, cảnh báo lũ</li><li>Đo 6 chỉ tiêu, báo cáo tỉnh</li></ul></div>
+      </div>
+    </details>
+
+    <details class="big-details">
+      <summary>Kinh phí sơ bộ: khoảng 9,3 tỷ đồng cho 3 năm</summary>
+      <p class="muted" style="font-size:14px">Đơn giá là giả định của nhóm nghiên cứu, cần thẩm định theo báo giá thực tế. Số hộ nghèo 5 xã: 1.912 hộ <sup class="ref"><a href="#src-4">[4]</a></sup>.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Hạng mục</th><th>Cách tính</th><th class="num">Triệu đồng</th></tr></thead>
+        <tbody>
+          <tr><td>Điện thoại thông minh cho hộ nghèo chưa có</td><td>Giả định 50% hộ nghèo, ~956 máy × 2 triệu</td><td class="num">1.912</td></tr>
+          <tr><td>Số hóa dữ liệu (hộ tịch, đất đai, hộ nghèo)</td><td>5 xã × 300 triệu</td><td class="num">1.500</td></tr>
+          <tr><td>Đào tạo kỹ năng số, tổ công nghệ số cộng đồng</td><td>5 xã × 100 triệu/năm × 3 năm</td><td class="num">1.500</td></tr>
+          <tr><td>Giám sát rừng, cảnh báo thiên tai</td><td>Trọng điểm Đăk Song, Sró, Ya Ma</td><td class="num">1.500</td></tr>
+          <tr><td>Trang thiết bị Trung tâm Phục vụ HCC</td><td>5 xã × 250 triệu</td><td class="num">1.250</td></tr>
+          <tr><td>Điểm hỗ trợ số tại nhà văn hóa làng</td><td>Giả định 30 làng × 30 triệu</td><td class="num">900</td></tr>
+          <tr><td>Truy xuất nguồn gốc, TMĐT sản phẩm chủ lực</td><td>5 xã × 150 triệu</td><td class="num">750</td></tr>
+          <tr><td><b>Tổng</b></td><td></td><td class="num"><b>9.312</b></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <details class="big-details">
+      <summary>Chỉ tiêu đề xuất đến 2029 và rủi ro</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Chỉ tiêu</th><th>Mục tiêu</th></tr></thead>
+        <tbody>
+          <tr><td>Hồ sơ thủ tục nộp trực tuyến</td><td>≥ 95% ở cả 5 xã</td></tr>
+          <tr><td>Trang TTĐT xã có dữ liệu riêng, cập nhật hằng tuần</td><td>5/5 xã trong năm 2027</td></tr>
+          <tr><td>Người dân từ 14 tuổi được phổ cập kỹ năng số</td><td>≥ 70%</td></tr>
+          <tr><td>Hộ nghèo có ít nhất 1 điện thoại thông minh</td><td>100%</td></tr>
+          <tr><td>Làng có điểm hỗ trợ số</td><td>100%</td></tr>
+          <tr><td>Sản phẩm OCOP, chủ lực có truy xuất nguồn gốc điện tử</td><td>100%</td></tr>
+        </tbody>
+      </table></div>
+      <div class="scroll" style="margin-top:10px"><table>
+        <thead><tr><th>Rủi ro</th><th>Mức</th><th>Giảm thiểu</th></tr></thead>
+        <tbody>
+          <tr><td>Thiếu người vận hành nền tảng</td><td>Cao</td><td>Nhóm hỗ trợ kỹ thuật dùng chung cho cụm, đặt tại Ya Ma; hợp đồng dịch vụ với nhà mạng</td></tr>
+          <tr><td>Hộ nghèo nhận điện thoại nhưng không dùng</td><td>Trung bình</td><td>Cấp kèm gói cước và buổi hướng dẫn tại làng; theo dõi mức sử dụng sau 3 tháng</td></tr>
+          <tr><td>Thiên tai làm hỏng thiết bị, mất sóng</td><td>Trung bình</td><td>Pin dự phòng; ưu tiên khu tái định cư</td></tr>
+          <tr><td>Báo cáo hình thức</td><td>Trung bình</td><td>Đo bằng dữ liệu hệ thống, không dùng số tự báo cáo</td></tr>
+          <tr><td>Ứng dụng chồng chéo</td><td>Trung bình</td><td>Chỉ dùng nền tảng tỉnh đã có (iGiaLai, hệ thống thủ tục, VNeID)</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section id="nguon">
+  <h2>Nguồn thông tin</h2>
+  <p class="lead">Tất cả các trang dưới đây đã được mở và đối chiếu ngày 19/12/2026. Nhóm A là văn bản, cổng thông tin của cơ quan nhà nước; nhóm B là báo Đảng, báo của tỉnh; nhóm C là nguồn tham khảo khác.</p>
+  <div class="card"><ol class="sources" id="sources"></ol></div>
+</section>
+
+<footer>
+  Dashboard tĩnh, không dùng thư viện ngoài, có thể đưa trực tiếp lên GitHub Pages. Số liệu chính thống được giữ nguyên như nguồn công bố; phần đánh dấu "Đề xuất / ước tính" là phân tích, cần thẩm định trước khi sử dụng chính thức.
+</footer>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===== Nguồn =====
+  var SOURCES = [
+    { id: 1, g: "A", t: "Nghị quyết 1664/NQ-UBTVQH15 ngày 16/6/2025 về sắp xếp đơn vị hành chính cấp xã tỉnh Gia Lai (toàn văn)", p: "Báo Lâm Đồng đăng lại", u: "https://baolamdong.vn/toan-van-nghi-quyet-so-1664-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-tinh-gia-lai-nam-2025-256209.html" },
+    { id: 2, g: "B", t: "Sau khi sắp xếp, tỉnh Gia Lai có 135 đơn vị hành chính cấp xã", p: "Báo Gia Lai", u: "https://baogialai.com.vn/sau-khi-sap-xep-tinh-gia-lai-co-135-don-vi-hanh-chinh-cap-xa-post331705.html" },
+    { id: 3, g: "A", t: "Cổng TTĐT tỉnh Gia Lai, mục Đơn vị hành chính: xã Ya Ma, Chơ Long, Chư Krey, SRó, Đăk Song", p: "UBND tỉnh Gia Lai", u: "https://gialai.gov.vn/don-vi-hanh-chinh/xa-ya-ma.html",
+      extra: [["Ya Ma", "https://gialai.gov.vn/don-vi-hanh-chinh/xa-ya-ma.html"], ["Chơ Long", "https://gialai.gov.vn/don-vi-hanh-chinh/xa-cho-long.html"], ["Chư Krey", "https://gialai.gov.vn/don-vi-hanh-chinh/xa-chu-krey.html"], ["SRó", "https://gialai.gov.vn/don-vi-hanh-chinh/xa-sro.html"], ["Đăk Song", "https://gialai.gov.vn/don-vi-hanh-chinh/xa-dak-song.html"]] },
+    { id: 4, g: "A", t: "Phụ lục 01: Kết quả rà soát hộ nghèo, hộ cận nghèo năm 2025 (kèm Quyết định 187/QĐ-UBND)", p: "UBND tỉnh Gia Lai", u: "https://gialai.gov.vn/upload/2005340/20260121/187QD_14_1_25_Phu_luc_01_KQRSHN__HCN_nam_2025_2333d.pdf" },
+    { id: 5, g: "A", t: "Dân số - Lao động xã Ya Ma", p: "Trang TTĐT xã Ya Ma", u: "https://yama.gialai.gov.vn/trang-chu/dan-so-lao-dong" },
+    { id: 6, g: "A", t: "Điều kiện tự nhiên; Kinh tế - Xã hội xã Ya Ma", p: "Trang TTĐT xã Ya Ma", u: "https://yama.gialai.gov.vn/trang-chu/kinh-te-xa-hoi",
+      extra: [["Điều kiện tự nhiên", "https://yama.gialai.gov.vn/trang-chu/dieu-kien-tu-nhien"], ["Kinh tế - Xã hội", "https://yama.gialai.gov.vn/trang-chu/kinh-te-xa-hoi"]] },
+    { id: 7, g: "A", t: "Ya Ma ước đạt và vượt 16 chỉ tiêu năm 2026", p: "Trang TTĐT xã Ya Ma", u: "https://yama.gialai.gov.vn/tin-tuc/kinh-te-tong-hop/ya-ma-uoc-dat-va-vuot-16-chi-tieu-nam-2026.html" },
+    { id: 8, g: "B", t: "Xã Ya Ma quyết tâm thực hiện 2 khâu đột phá để tạo đà phát triển", p: "Trang TTĐT Đảng bộ tỉnh Gia Lai", u: "https://gialai.dcs.vn/chinh-tri/-/view-content/393921/xa-ya-ma-quyet-tam-thuc-hien-2-khau-dot-pha-de-tao-da-phat-trien" },
+    { id: 9, g: "B", t: "Xã Ya Ma và Chư Krey cần đánh giá lợi thế của địa phương (11/7/2025)", p: "Báo Gia Lai", u: "https://baogialai.com.vn/xa-ya-ma-va-chu-krey-can-chu-trong-trien-khai-cac-giai-phap-nang-cao-doi-song-nguoi-dan-post560123.html" },
+    { id: 10, g: "B", t: "Chư Krey chuyển biến mạnh mẽ, hướng tới mục tiêu bứt phá (19/8/2025)", p: "Báo Gia Lai", u: "https://baogialai.com.vn/chu-krey-chuyen-bien-manh-me-huong-toi-muc-tieu-but-pha-post563992.html" },
+    { id: 11, g: "B", t: "Kiểm tra tình hình hoạt động sau sáp nhập tại xã Chơ Long (9/7/2025)", p: "Báo Gia Lai", u: "https://baogialai.com.vn/kiem-tra-tinh-hinh-hoat-dong-sau-sap-nhap-tai-xa-cho-long-post559979.html" },
+    { id: 12, g: "A", t: "UBND xã Chơ Long tổ chức lớp tập huấn Chuyển đổi số và Bình dân học vụ số năm 2026", p: "Trang TTĐT xã Chơ Long", u: "https://cholong.gialai.gov.vn/tin-tuc/thong-tin-chi-dao-dieu-hanh/ubnd-xa-cho-long-to-chuc-lop-tap-huan-boi-duong-chuyen-doi-so-va-binh-dan-hoc-vu-so-nam-2026.html" },
+    { id: 13, g: "B", t: "Xã Sró hướng tới phát triển bền vững và đoàn kết toàn diện (8/8/2025)", p: "Báo Gia Lai", u: "https://baogialai.com.vn/phat-huy-truyen-thong-doan-ket-xay-dung-xa-sro-phat-trien-toan-dien-ben-vung-post563019.html" },
+    { id: 14, g: "B", t: "Phó Bí thư Thường trực Tỉnh ủy Rah Lan Chung làm việc với Đảng ủy xã Đăk Song (16/9/2026)", p: "Báo Gia Lai", u: "https://baogialai.com.vn/pho-bi-thu-thuong-truc-tinh-uy-rah-lan-chung-lam-viec-voi-dang-uy-xa-dak-song-post599185.html" },
+    { id: 15, g: "B", t: "Gia Lai phấn đấu vào top 10 cả nước về chính quyền số (Quyết định 4155/QĐ-UBND, 13/10/2026)", p: "Báo Gia Lai", u: "https://baogialai.com.vn/gia-lai-phan-dau-vao-top-10-ca-nuoc-ve-chinh-quyen-so-post601900.html" },
+    { id: 16, g: "C", t: "Nghị quyết 57 đi vào cuộc sống: Xã hạt nhân số ở Gia Lai (10/7/2026)", p: "Báo Dân Việt", u: "https://danviet.vn/nghi-quyet-57-di-vao-cuoc-song-xa-hat-nhan-so-o-gia-lai-hien-thuc-hoa-chuyen-doi-so-tu-cap-co-so-d1441975.html" },
+    { id: 17, g: "C", t: "Chơ Long wind farm (công suất, tình trạng)", p: "Global Energy Monitor", u: "https://gem.wiki/Ch%C6%A1_Long_wind_farm" },
+    { id: 18, g: "A", t: "Trang thông tin điện tử 5 xã (kiểm tra trực tiếp ngày 19/12/2026)", p: "UBND các xã", u: "https://yama.gialai.gov.vn",
+      extra: [["Ya Ma", "https://yama.gialai.gov.vn"], ["Chơ Long", "https://cholong.gialai.gov.vn"], ["Chư Krey", "https://chukrey.gialai.gov.vn"], ["SRó", "https://sro.gialai.gov.vn"], ["Đăk Song", "https://daksong.gialai.gov.vn"]] }
+  ];
+
+  // ===== Số liệu 5 xã =====
+  // area, pop: Đề án sắp xếp [3]; hh, persons, poor, near: rà soát 2025 [4]
+  var X = [
+    { key: "yama", name: "Ya Ma", from: "Đăk Tơ Pang, Kông Yang, Ya Ma", area: 176.88, pop: 8830, hh: 1971, persons: 8643, poor: 384, poorPct: 19.48, near: 403, nearPct: 20.45, dtts: "73,1%, 12 dân tộc", dttsRef: 5, hq: "Thôn 2", villages: "6 làng (NQ 72/NQ-HĐND ngày 29/6/2026)", villagesRef: 5 },
+    { key: "cholong", name: "Chơ Long", from: "Đăk Pơ Pho, Chơ Glong", area: 195.07, pop: 7739, hh: 1640, persons: 7744, poor: 422, poorPct: 25.73, near: 66, nearPct: 4.02, dtts: null, hq: "Đường Trường Sơn Đông" },
+    { key: "chukrey", name: "Chư Krêy", from: "Chư Krey, An Trung", area: 195.59, pop: 9468, hh: 2129, persons: 9357, poor: 372, poorPct: 17.47, near: 343, nearPct: 16.11, dtts: "62,93%", dttsRef: 10, hq: "Thôn 6" },
+    { key: "sro", name: "Sró", from: "SRó, Đăk Kơ Ning", area: 343.88, pop: 8219, hh: 1696, persons: 8308, poor: 398, poorPct: 23.47, near: 148, nearPct: 8.73, dtts: null, hq: "" },
+    { key: "daksong", name: "Đăk Song", from: "Đăk Song, Đăk Pling", area: 327.49, pop: 4764, hh: 1103, persons: 4668, poor: 336, poorPct: 30.46, near: 95, nearPct: 8.61, dtts: "95%, 8 dân tộc", dttsRef: 14, hq: "Làng Blà" }
+  ];
+  var RURAL_POOR = 3.17, PROV_POOR = 2.18;
+
+  // ===== Tiện ích =====
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "cls") n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function vn(n, d) { return n.toLocaleString("vi-VN", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function ref(id) { return el("sup", { cls: "ref" }, [el("a", { href: "#src-" + id, text: "[" + id + "]" })]); }
+  function cellText(parts) { var td = el("td"); parts.forEach(function (p) { td.appendChild(typeof p === "string" ? document.createTextNode(p) : p); }); return td; }
+
+  // ===== KPI =====
+  var sum = function (f) { return X.reduce(function (a, x) { return a + x[f]; }, 0); };
+  var tArea = sum("area"), tPop = sum("pop"), tHH = sum("hh"), tPoor = sum("poor"), tNear = sum("near");
+  var kpis = [
+    { l: "Diện tích tự nhiên", v: vn(tArea, 2) + " km²", n: "Tổng 5 xã", r: 3 },
+    { l: "Dân số", v: vn(tPop), n: "Theo Đề án sắp xếp 2025", r: 3 },
+    { l: "Số hộ", v: vn(tHH), n: "Rà soát cuối năm 2025", r: 4 },
+    { l: "Hộ nghèo", v: vn(tPoor), n: vn(tPoor / tHH * 100, 1) + "% số hộ; toàn tỉnh " + vn(PROV_POOR, 2) + "%", r: 4 },
+    { l: "Hộ cận nghèo", v: vn(tNear), n: vn(tNear / tHH * 100, 1) + "% số hộ", r: 4 },
+    { l: "Hồ sơ trực tuyến tại Ya Ma", v: "99,94%", n: "Năm 2026; 4 xã còn lại chưa công bố", r: 7 }
+  ];
+  var kpiBox = document.getElementById("kpis");
+  kpis.forEach(function (k) {
+    kpiBox.appendChild(el("div", { cls: "card kpi" }, [
+      el("div", { cls: "label" }, [k.l, " ", ref(k.r)]),
+      el("div", { cls: "value", text: k.v }),
+      el("div", { cls: "note", text: k.n })
+    ]));
+  });
+
+  // ===== Biểu đồ hộ nghèo (thanh ngang chồng) =====
+  var tip = document.getElementById("tip");
+  function showTip(e, title, lines) {
+    tip.textContent = "";
+    tip.appendChild(el("b", { text: title }));
+    lines.forEach(function (l) { tip.appendChild(el("div", { text: l })); });
+    tip.style.display = "block";
+    var x = e.clientX + 14, y = e.clientY + 14;
+    var r = tip.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > window.innerHeight - 8) y = e.clientY - r.height - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+
+  (function drawPoverty() {
+    var NS = "http://www.w3.org/2000/svg";
+    var data = X.slice().sort(function (a, b) { return b.poorPct - a.poorPct; });
+    var W = 560, rowH = 40, padL = 84, padR = 64, padT = 22, padB = 28;
+    var H = padT + data.length * rowH + padB;
+    var max = 50, sx = function (v) { return padL + v / max * (W - padL - padR); };
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Tỷ lệ hộ nghèo và cận nghèo 5 xã năm 2025; chi tiết trong bảng bên cạnh");
+    function s(tag, a) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); return n; }
+    // lưới
+    [0, 10, 20, 30, 40, 50].forEach(function (t) {
+      svg.appendChild(s("line", { x1: sx(t), x2: sx(t), y1: padT - 6, y2: H - padB, stroke: "var(--grid)", "stroke-width": 1 }));
+      var tx = s("text", { x: sx(t), y: H - 8, "text-anchor": "middle", "font-size": 11.5, fill: "var(--ink-2)" });
+      tx.textContent = t + "%"; svg.appendChild(tx);
+    });
+    data.forEach(function (d, i) {
+      var y = padT + i * rowH + 8, h = rowH - 18;
+      var name = s("text", { x: padL - 10, y: y + h / 2 + 4, "text-anchor": "end", "font-size": 13, fill: "var(--ink)" });
+      name.textContent = d.name; svg.appendChild(name);
+      var w1 = sx(d.poorPct) - sx(0), w2 = sx(d.nearPct) - sx(0);
+      // nghèo: đầu trái vuông (bám trục), phải bo 4 nếu không có đoạn tiếp theo
+      var r1 = s("rect", { x: sx(0), y: y, width: Math.max(0, w1 - 1), height: h, fill: "var(--s1)" });
+      var r2 = s("rect", { x: sx(0) + w1 + 1, y: y, width: Math.max(0, w2 - 1), height: h, rx: 4, fill: "var(--s2)" });
+      svg.appendChild(r1); svg.appendChild(r2);
+      var t1 = s("text", { x: sx(RURAL_POOR) + 6, y: y + h / 2 + 4, "font-size": 12, "font-weight": 600, fill: "#ffffff" });
+      t1.textContent = vn(d.poorPct, 1) + "%"; svg.appendChild(t1);
+      var inside2 = w2 > 44;
+      var t2 = s("text", { x: inside2 ? sx(0) + w1 + 8 : sx(d.poorPct + d.nearPct) + 6, y: y + h / 2 + 4, "font-size": 12, "font-weight": inside2 ? 600 : 400, fill: inside2 ? "#ffffff" : "var(--ink-2)" });
+      t2.textContent = vn(d.nearPct, 1) + "%"; svg.appendChild(t2);
+      t1.style.pointerEvents = "none"; t2.style.pointerEvents = "none";
+      var hit = s("rect", { x: 0, y: padT + i * rowH, width: W, height: rowH, fill: "transparent" });
+      hit.style.cursor = "default";
+      hit.addEventListener("mousemove", function (e) {
+        showTip(e, d.name, [
+          "Hộ nghèo: " + vn(d.poor) + " hộ (" + vn(d.poorPct, 2) + "%)",
+          "Hộ cận nghèo: " + vn(d.near) + " hộ (" + vn(d.nearPct, 2) + "%)",
+          "Tổng số hộ: " + vn(d.hh),
+          "Gấp " + vn(d.poorPct / RURAL_POOR, 1) + " lần bình quân nông thôn tỉnh"
+        ]);
+        r1.setAttribute("opacity", 0.85); r2.setAttribute("opacity", 0.85);
+      });
+      hit.addEventListener("mouseleave", function () { hideTip(); r1.removeAttribute("opacity"); r2.removeAttribute("opacity"); });
+      svg.appendChild(hit);
+    });
+    // đường tham chiếu
+    var rl = s("line", { x1: sx(RURAL_POOR), x2: sx(RURAL_POOR), y1: padT - 10, y2: H - padB, stroke: "var(--ref)", "stroke-width": 1.5, "stroke-dasharray": "4 3" });
+    rl.style.pointerEvents = "none"; svg.appendChild(rl);
+    var rt = s("text", { x: sx(RURAL_POOR) + 4, y: padT - 10, "font-size": 11.5, fill: "var(--ink-2)" });
+    rt.textContent = "Nông thôn toàn tỉnh 3,17%"; svg.appendChild(rt);
+    document.getElementById("chart-poverty").appendChild(svg);
+  })();
+
+  // ===== Bảng hộ nghèo =====
+  (function () {
+    var t = document.getElementById("tbl-poverty");
+    t.appendChild(el("thead", null, [el("tr", null, [
+      el("th", { text: "Xã" }), el("th", { cls: "num", text: "Số hộ" }), el("th", { cls: "num", text: "Hộ nghèo" }),
+      el("th", { cls: "num", text: "Tỷ lệ" }), el("th", { cls: "num", text: "Cận nghèo" }), el("th", { cls: "num", text: "Tỷ lệ" })
+    ])]));
+    var tb = el("tbody");
+    X.forEach(function (d) {
+      tb.appendChild(el("tr", null, [
+        el("td", { text: d.name }), el("td", { cls: "num", text: vn(d.hh) }), el("td", { cls: "num", text: vn(d.poor) }),
+        el("td", { cls: "num", text: vn(d.poorPct, 2) + "%" }), el("td", { cls: "num", text: vn(d.near) }), el("td", { cls: "num", text: vn(d.nearPct, 2) + "%" })
+      ]));
+    });
+    tb.appendChild(el("tr", null, [
+      el("td", null, [el("b", { text: "Cộng 5 xã" })]), el("td", { cls: "num", text: vn(tHH) }), el("td", { cls: "num", text: vn(tPoor) }),
+      el("td", { cls: "num", text: vn(tPoor / tHH * 100, 2) + "%" }), el("td", { cls: "num", text: vn(tNear) }), el("td", { cls: "num", text: vn(tNear / tHH * 100, 2) + "%" })
+    ]));
+    tb.appendChild(el("tr", null, [
+      el("td", { cls: "muted", text: "Toàn tỉnh" }), el("td", { cls: "num muted", text: "852.995" }), el("td", { cls: "num muted", text: "18.567" }),
+      el("td", { cls: "num muted", text: "2,18%" }), el("td", { cls: "num muted", text: "38.967" }), el("td", { cls: "num muted", text: "4,57%" })
+    ]));
+    t.appendChild(tb);
+  })();
+
+  // ===== Bảng so sánh =====
+  (function () {
+    var t = document.getElementById("tbl-compare");
+    t.appendChild(el("thead", null, [el("tr", null, [
+      el("th", { text: "Xã" }), el("th", { text: "Hình thành từ" }), el("th", { cls: "num", text: "Diện tích (km²)" }),
+      el("th", { cls: "num", text: "Dân số" }), el("th", { cls: "num", text: "Mật độ (người/km²)" }), el("th", { cls: "num", text: "Số hộ" }),
+      el("th", { text: "Đồng bào DTTS" }), el("th", { text: "Trụ sở" })
+    ])]));
+    var tb = el("tbody");
+    X.forEach(function (d) {
+      tb.appendChild(el("tr", null, [
+        el("td", null, [el("b", { text: d.name })]), el("td", { text: d.from }), el("td", { cls: "num", text: vn(d.area, 2) }),
+        el("td", { cls: "num", text: vn(d.pop) }), el("td", { cls: "num", text: vn(d.pop / d.area) }), el("td", { cls: "num", text: vn(d.hh) }),
+        d.dtts ? cellText([d.dtts + " ", ref(d.dttsRef)]) : el("td", { cls: "muted", text: "Chưa công bố" }),
+        el("td", { text: d.hq || "—" })
+      ]));
+    });
+    tb.appendChild(el("tr", null, [
+      el("td", null, [el("b", { text: "Cộng" })]), el("td"), el("td", { cls: "num", text: vn(tArea, 2) }), el("td", { cls: "num", text: vn(tPop) }),
+      el("td", { cls: "num", text: vn(tPop / tArea) }), el("td", { cls: "num", text: vn(tHH) }), el("td"), el("td")
+    ]));
+    t.appendChild(tb);
+  })();
+
+  // ===== Bảng mức sẵn sàng =====
+  (function () {
+    var cols = ["Ya Ma", "Chơ Long", "Chư Krêy", "Sró", "Đăk Song"];
+    var NA = "Chưa công bố";
+    var rows = [
+      { k: "Trang TTĐT xã", r: 18, v: ["Có nội dung riêng: dân số, tự nhiên, KT-XH", "Mục giới thiệu còn nội dung mẫu Bình Định cũ", "Mục giới thiệu còn nội dung mẫu Bình Định cũ", "Nội dung mẫu; tin mới nhất 21/01/2026", "Mục giới thiệu để trống"] },
+      { k: "Chuyên mục chuyển đổi số", r: 18, v: ["1 bài (hướng dẫn VNeID)", "Có tin tập huấn, Ngày CĐS 10/10", "Chưa có bài", "Chưa có bài", "1 bài"] },
+      { k: "Hồ sơ thủ tục nộp trực tuyến", r: 7, v: ["99,94% (2026)", NA, NA, NA, NA] },
+      { k: "Hạ tầng di động", r: 10, v: [NA, NA, "4G, 5G phủ 100% thôn, làng (cuối 2024)", NA, NA] },
+      { k: "Đào tạo kỹ năng số", r: 12, v: [NA, "Lớp CĐS, Bình dân học vụ số cùng VNPT (21/10/2026)", NA, NA, NA] },
+      { k: "Cán bộ, công chức", r: 9, v: ["65 người", "50 người, thiếu theo quy định", "41 người", NA, "Thiếu công chức, viên chức"] },
+      { k: "Rào cản phía người dân", r: 7, v: ["Hộ nghèo thiếu điện thoại thông minh, vướng thuê bao khi làm VNeID", NA, NA, NA, "95% DTTS, hộ nghèo 30,46%"] }
+    ];
+    var level = [["Khá", "hi"], ["Trung bình", "mid"], ["Trung bình", "mid"], ["Thấp", "lo"], ["Thấp", "lo"]];
+    var t = document.getElementById("tbl-ready");
+    t.appendChild(el("thead", null, [el("tr", null, [el("th", { text: "Tiêu chí" })].concat(cols.map(function (c) { return el("th", { text: c }); })))]));
+    var tb = el("tbody");
+    rows.forEach(function (r) {
+      tb.appendChild(el("tr", null, [cellText([r.k + " ", ref(r.r)])].concat(r.v.map(function (v) { return el("td", { cls: v === NA ? "muted" : "", text: v }); }))));
+    });
+    tb.appendChild(el("tr", null, [el("td", null, [el("b", { text: "Mức sẵn sàng " }), el("span", { cls: "badge est", text: "đánh giá" })])].concat(level.map(function (l) { return el("td", null, [el("span", { cls: "lvl " + l[1], text: l[0] })]); }))));
+    t.appendChild(tb);
+  })();
+
+  // ===== Hồ sơ từng xã (mở rộng) =====
+  var DETAIL = {
+    yama: [
+      ["Vị trí, tự nhiên", [["Phía Tây tỉnh, thung lũng sông Ba; giáp Chư Krey, Kông Chro, Sró, Ya Hội, Đak Pơ.", 3], ["Địa hình đồi núi, dốc, chia cắt bởi sông Ba, suối Đăk Hway, Pơ Kơ; mùa mưa tháng 7-11, khô tháng 12-6; nguy cơ lũ, sạt lở, hạn.", 6], ["Toàn xã 1.921 hộ, 8.564 nhân khẩu, 12 dân tộc; sau sắp xếp còn 6 làng: Kông Yang, Hưnh Dơng, Húp, Đăk Tơ Pang, Tnung - Măng, Đăk Hway.", 5]]],
+      ["Kinh tế", [["Cây chủ lực: sắn, ngô, mía, lúa, cây ăn quả; tổng diện tích gieo trồng 6.529,3 ha; chuyển đổi cây trồng 325,5 ha; có tỉnh lộ 667 đi qua.", 6], ["Năm 2026: tăng giá trị sản phẩm ước 8,27%; thu ngân sách 4,987 tỷ đồng (147,63% dự toán); trồng rừng 255,62 ha; che phủ rừng 35,01%; BHYT 100%.", 7], ["Giai đoạn 2020-2025: tăng trưởng bình quân 9,45%/năm; giá trị sản xuất 2025 ước 651,045 tỷ đồng; thu nhập bình quân 32,37 triệu đồng/người/năm.", 8]]],
+      ["Chuyển đổi số", [["Tỷ lệ hồ sơ thủ tục nộp trực tuyến năm 2026 đạt 99,94%.", 7], ["Khó khăn: hộ nghèo, cận nghèo chưa có điện thoại thông minh hoặc vướng thuê bao khi tích hợp giấy tờ trên VNeID.", 7], ["Đảng bộ xác định khoa học công nghệ, đổi mới sáng tạo, chuyển đổi số là khâu đột phá nhiệm kỳ 2025-2030.", 8]]],
+      ["Mục tiêu 2025-2030", [["Tăng giá trị sản phẩm 8,9%; thu ngân sách 3.700 triệu đồng; BHYT 98%; giảm nghèo đa chiều từ 6,51%/năm; 99% dân nông thôn dùng nước hợp vệ sinh.", 8]]]
+    ],
+    cholong: [
+      ["Vị trí", [["Trụ sở trên đường Trường Sơn Đông; giáp Pờ Tó, Kông Chro, Chư Krey, Kon Chiêng.", 3], ["Hình thành từ Đăk Pơ Pho (56,13 km², 2.726 người) và Chơ Glong (138,95 km², 5.013 người).", 3]]],
+      ["Kinh tế, hạ tầng", [["Nhà máy điện gió Chơ Long: giai đoạn 1 (49,5 MW) đang vận hành, giai đoạn 2 (105,5 MW) chưa xây dựng.", 17], ["Xã kiến nghị bê tông 4 km còn lại tuyến liên thông Chơ Glong - Đăk Pơ Pho; hỗ trợ xóa nhà tạm.", 11]]],
+      ["Bộ máy", [["18 chi bộ, 312 đảng viên; 50 cán bộ, công chức; Trung tâm Phục vụ HCC có 1 phó giám đốc, 3 chuyên viên; thiếu nhà công vụ, trang thiết bị.", 11]]],
+      ["Chuyển đổi số", [["Lớp tập huấn Chuyển đổi số và Bình dân học vụ số phối hợp VNPT khu vực An Khê, ngày 21/10/2026 (Kế hoạch 227/KH-UBND).", 12], ["Phát động tích hợp 05 nhóm giấy tờ trên VNeID (12/2026); mục giới thiệu trên trang TTĐT xã còn nội dung mẫu.", 18]]]
+    ],
+    chukrey: [
+      ["Vị trí", [["Trụ sở Thôn 6; giáp 7 xã: Chơ Long, Kông Chro, Ya Ma, Đak Pơ, Hra, Lơ Pang, Kon Chiêng.", 3], ["Hình thành từ Chư Krey (107,19 km², 3.809 người) và An Trung (88,40 km², 5.659 người).", 3]]],
+      ["Kinh tế", [["Định hướng mía, sắn, rau quả sạch, dược liệu; có sản phẩm OCOP; trồng mới 360 ha rừng, che phủ 35,2%.", 10], ["Thu nhập bình quân xã cũ chênh lớn: Chư Krey 20,5 triệu, An Trung 44 triệu đồng/người/năm.", 10]]],
+      ["Hạ tầng, chuyển đổi số", [["4G, 5G phủ toàn bộ thôn, làng từ cuối 2024; tuyến Trường Sơn Đông cải thiện giao thông.", 10], ["Trang TTĐT xã chưa có bài ở chuyên mục chuyển đổi số.", 18]]],
+      ["Xã hội", [["2.107 hộ, 9.286 khẩu khi sáp nhập; 41 cán bộ, công chức; nông thôn mới: Chư Krey cũ đạt 14/19 tiêu chí, mục tiêu đạt chuẩn năm 2030.", 9]]]
+    ],
+    sro: [
+      ["Vị trí", [["Diện tích lớn nhất nhóm (343,88 km²); giáp Ya Ma, Kông Chro, Ia Tul, Đăk Song, Ya Hội.", 3], ["Hình thành từ SRó (202,19 km², 4.827 người) và Đăk Kơ Ning (141,68 km², 3.392 người).", 3]]],
+      ["Hạ tầng, xã hội", [["100% hộ dùng điện lưới và nước hợp vệ sinh; 4/4 trường đạt chuẩn quốc gia; hộ nghèo giảm bình quân 7%/năm nhiệm kỳ trước.", 13], ["Kiến nghị xây cầu Đăk Pơ Kơ, nâng cấp đường liên xã Kông Chro - Sró.", 13]]],
+      ["Mục tiêu 2030", [["Thu nhập 48 triệu đồng/người/năm; 15/19 tiêu chí nông thôn mới; đàn gia súc 10.500 con; lao động qua đào tạo 60%; che phủ rừng 54,56%.", 13]]],
+      ["Chuyển đổi số", [["Trang TTĐT xã: mục giới thiệu còn nội dung mẫu, tin mới nhất ngày 21/01/2026, chuyên mục chuyển đổi số chưa có bài.", 18]]]
+    ],
+    daksong: [
+      ["Vị trí", [["Giáp Ya Hội, Sró, Ia Tul và ranh giới Bình Định, Phú Yên cũ; trụ sở làng Blà.", 3], ["Hình thành từ Đăk Song (146,23 km², 2.465 người) và Đăk Pling (181,26 km², 2.299 người); dân số chưa đạt chuẩn nhưng giữ vì diện tích quá rộng.", 3]]],
+      ["Kinh tế, xã hội", [["Xã đặc biệt khó khăn; 95% đồng bào DTTS, 8 dân tộc; hộ nghèo 30,46%, cận nghèo 8,61%.", 14], ["Thu ngân sách gần 1,5 tỷ đồng (233,8% dự toán); dự án ổn định dân cư vùng thiên tai Tbưng cho 40 hộ.", 14]]],
+      ["Khó khăn", [["Địa bàn rộng, đồi núi, dân cư phân tán; thiếu công chức; trường học, trạm y tế thiếu viên chức.", 14]]],
+      ["Chuyển đổi số", [["Lãnh đạo tỉnh chỉ đạo đẩy mạnh chuyển đổi số gắn với giảm nghèo (16/9/2026).", 14], ["Trang TTĐT xã: mục giới thiệu để trống; chuyên mục chuyển đổi số có 1 bài.", 18]]]
+    ]
+  };
+  var box = document.getElementById("communes");
+  X.forEach(function (d) {
+    var card = el("article", { cls: "card commune", id: "xa-" + d.key });
+    card.appendChild(el("h3", { text: "Xã " + d.name }));
+    card.appendChild(el("div", { cls: "from" }, ["Sáp nhập từ: " + d.from + " ", ref(1)]));
+    var f = el("div", { cls: "facts" });
+    [["Diện tích", vn(d.area, 2) + " km²"], ["Dân số", vn(d.pop)], ["Mật độ", vn(d.pop / d.area) + "/km²"], ["Số hộ", vn(d.hh)], ["Hộ nghèo", vn(d.poorPct, 2) + "%"], ["Cận nghèo", vn(d.nearPct, 2) + "%"]].forEach(function (p) {
+      f.appendChild(el("div", null, [el("div", { cls: "k", text: p[0] }), el("div", { cls: "v", text: p[1] })]));
+    });
+    card.appendChild(f);
+    (DETAIL[d.key] || []).forEach(function (sec, i) {
+      var ul = el("ul");
+      sec[1].forEach(function (it) { ul.appendChild(el("li", null, [it[0] + " ", ref(it[1])])); });
+      var det = el("details", null, [el("summary", { text: sec[0] }), el("div", null, [ul])]);
+      card.appendChild(det);
+    });
+    box.appendChild(card);
+  });
+
+  // ===== Danh sách nguồn =====
+  var groups = { A: "A · Cơ quan nhà nước", B: "B · Báo Đảng, báo tỉnh", C: "C · Tham khảo khác" };
+  var ol = document.getElementById("sources");
+  SOURCES.forEach(function (s) {
+    var li = el("li", { id: "src-" + s.id, value: String(s.id) }, [
+      el("a", { href: s.u, target: "_blank", rel: "noopener noreferrer", text: s.t }),
+      " · " + s.p + " ",
+      el("span", { cls: "badge" + (s.g === "A" ? " off" : ""), text: groups[s.g] })
+    ]);
+    if (s.extra) {
+      var sub = el("div", { cls: "muted", style: "font-size:13px" }, ["Các trang: "]);
+      s.extra.forEach(function (x, i) {
+        if (i) sub.appendChild(document.createTextNode(" · "));
+        sub.appendChild(el("a", { href: x[1], target: "_blank", rel: "noopener noreferrer", text: x[0] }));
+      });
+      li.appendChild(sub);
+    }
+    ol.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
